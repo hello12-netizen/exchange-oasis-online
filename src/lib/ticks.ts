@@ -42,7 +42,8 @@ export function useTickStream(marketId: string) {
       setTicks((prev) => [...prev.slice(-(MAX_TICKS - 1)), tick]);
       setDigitCounts((prev) => {
         const next = [...prev];
-        next[lastDigit(tick.price)] += 1;
+        const d = lastDigit(tick.price);
+        next[d] = (next[d] ?? 0) + 1;
         return next;
       });
     }, 1000);
