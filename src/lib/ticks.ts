@@ -10,6 +10,8 @@ export const MARKETS = [
   { id: "vol100_1s", label: "Vol 100 (1s)", base: 780, vol: 2.2 },
 ] as const;
 
+const DEFAULT_MARKET = MARKETS[0]!;
+
 export function lastDigit(price: number) {
   return Math.round(price * 100) % 10;
 }
@@ -18,7 +20,7 @@ const MAX_TICKS = 90;
 
 /** Simulated live tick feed. One tick per second, random walk around the market base. */
 export function useTickStream(marketId: string) {
-  const market = MARKETS.find((m) => m.id === marketId) ?? MARKETS[0];
+  const market = MARKETS.find((m) => m.id === marketId) ?? DEFAULT_MARKET;
   const [ticks, setTicks] = useState<Tick[]>([]);
   const [digitCounts, setDigitCounts] = useState<number[]>(() => Array(10).fill(100));
   const priceRef = useRef(market.base);
