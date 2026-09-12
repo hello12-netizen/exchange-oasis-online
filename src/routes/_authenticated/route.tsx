@@ -36,12 +36,12 @@ function AuthenticatedLayout() {
 
   return (
     <AccountModeProvider>
-      <Shell email={user.email} name={user.user_metadata?.["display_name"] as string | undefined} />
+      <Shell email={user.email ?? null} name={(user.user_metadata?.["display_name"] as string | undefined) ?? null} />
     </AccountModeProvider>
   );
 }
 
-function Shell({ email, name }: { email?: string; name?: string }) {
+function Shell({ email, name }: { email: string | null; name: string | null }) {
   const { mode, setMode } = useAccountMode();
   const { data: wallet } = useWallet();
   const balance = mode === "real" ? wallet?.real_balance : wallet?.demo_balance;

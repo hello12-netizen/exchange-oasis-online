@@ -20,9 +20,11 @@ const items = [
   { to: "/history", label: "History", icon: History },
   { to: "/referrals", label: "Refer & Earn", icon: Gift },
   { to: "/settings", label: "Account settings", icon: Settings },
+  { to: "/responsible-trading", label: "Responsible trading", icon: ShieldCheck },
+  { to: "/help", label: "Help centre", icon: LifeBuoy },
 ] as const;
 
-export function AppMenu({ email, name }: { email?: string | null; name?: string | null }) {
+export function AppMenu({ email, name }: { email: string | null; name: string | null }) {
   const navigate = useNavigate();
 
   const signOut = async () => {
@@ -60,22 +62,6 @@ export function AppMenu({ email, name }: { email?: string | null; name?: string 
               {item.label}
             </Link>
           ))}
-          <Link
-            to="/responsible-trading"
-            className="flex items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-sidebar-accent"
-            activeProps={{ className: "text-primary" }}
-          >
-            <ShieldCheck className="size-4 text-muted-foreground" />
-            Responsible trading
-          </Link>
-          <Link
-            to="/help"
-            className="flex items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-sidebar-accent"
-            activeProps={{ className: "text-primary" }}
-          >
-            <LifeBuoy className="size-4 text-muted-foreground" />
-            Help centre
-          </Link>
           <button
             type="button"
             onClick={signOut}
