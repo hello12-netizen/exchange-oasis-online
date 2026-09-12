@@ -71,7 +71,6 @@ export const placeTrade = createServerFn({ method: "POST" })
     if (walletError) throw new Error("Could not read your balance.");
     if (!wallet) throw new Error("No wallet found for this account.");
 
-    const column = data.accountMode === "real" ? "real_balance" : "demo_balance";
     const balance = Number(data.accountMode === "real" ? wallet.real_balance : wallet.demo_balance);
     if (stake > balance) throw new Error("Not enough funds in this account.");
 
