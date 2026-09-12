@@ -14,7 +14,155 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          email: string | null
+          id: string
+          referral_code: string
+          referred_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id: string
+          referral_code: string
+          referred_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id?: string
+          referral_code?: string
+          referred_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_referred_by_fkey"
+            columns: ["referred_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trades: {
+        Row: {
+          account_mode: string
+          contract_type: string
+          created_at: string
+          entry_price: number | null
+          exit_price: number | null
+          id: string
+          market: string
+          outcome: string
+          payout: number
+          prediction: string
+          result_digit: number | null
+          settled_at: string | null
+          stake: number
+          user_id: string
+        }
+        Insert: {
+          account_mode?: string
+          contract_type: string
+          created_at?: string
+          entry_price?: number | null
+          exit_price?: number | null
+          id?: string
+          market?: string
+          outcome?: string
+          payout?: number
+          prediction: string
+          result_digit?: number | null
+          settled_at?: string | null
+          stake: number
+          user_id: string
+        }
+        Update: {
+          account_mode?: string
+          contract_type?: string
+          created_at?: string
+          entry_price?: number | null
+          exit_price?: number | null
+          id?: string
+          market?: string
+          outcome?: string
+          payout?: number
+          prediction?: string
+          result_digit?: number | null
+          settled_at?: string | null
+          stake?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          details: Json
+          id: string
+          kind: string
+          method: string
+          reference: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          details?: Json
+          id?: string
+          kind: string
+          method: string
+          reference?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          details?: Json
+          id?: string
+          kind?: string
+          method?: string
+          reference?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wallets: {
+        Row: {
+          currency: string
+          demo_balance: number
+          real_balance: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          currency?: string
+          demo_balance?: number
+          real_balance?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          currency?: string
+          demo_balance?: number
+          real_balance?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
