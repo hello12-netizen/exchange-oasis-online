@@ -82,9 +82,14 @@ export const placeTrade = createServerFn({ method: "POST" })
     const exitPrice = Math.round((data.entryPrice + (Math.random() - 0.5) * 6) * 100) / 100;
     const newBalance = Math.round((balance - stake + payout) * 100) / 100;
 
+    const balanceUpdate =
+      data.accountMode === "real"
+        ? { real_balance: newBalance, updated_at: new Date().toISOString() }
+        : { demo_balance: newBalance, updated_at: new Date().toISOString() };
+
     const { error: updateError } = await supabaseAdmin
       .from("wallets")
-      .update({ [column]: newBalance, updated_at: new Date().toISOString() })
+      .update(balanceUpdate)
       .eq("user_id", context.userId);
     if (updateError) throw new Error("Could not update your balance.");
 
