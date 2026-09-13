@@ -15,6 +15,7 @@ import { formatMoney, useWallet } from "@/lib/useWallet";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated")({
+  ssr: false,
   component: AuthenticatedLayout,
 });
 
