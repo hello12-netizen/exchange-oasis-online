@@ -7,6 +7,7 @@ import {
   LifeBuoy,
   LogOut,
   Menu,
+  Radar,
   Settings,
   ShieldCheck,
 } from "lucide-react";
@@ -15,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 
 const items = [
+  { to: "/scanner", label: "AI market scanner", icon: Radar },
   { to: "/deposit", label: "Deposit", icon: ArrowDownToLine },
   { to: "/withdraw", label: "Withdraw", icon: ArrowUpFromLine },
   { to: "/history", label: "History", icon: History },
