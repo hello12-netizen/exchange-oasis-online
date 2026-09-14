@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as ResponsibleTradingRouteImport } from './routes/responsible-trading'
+import { Route as AuthenticatedBotRouteImport } from './routes/_authenticated/bot'
 import { Route as AuthenticatedDepositRouteImport } from './routes/_authenticated/deposit'
 import { Route as AuthenticatedHistoryRouteImport } from './routes/_authenticated/history'
 import { Route as AuthenticatedReferralsRouteImport } from './routes/_authenticated/referrals'
@@ -45,6 +46,11 @@ const ResponsibleTradingRoute = ResponsibleTradingRouteImport.update({
   id: '/responsible-trading',
   path: '/responsible-trading',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedBotRoute = AuthenticatedBotRouteImport.update({
+  id: '/bot',
+  path: '/bot',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedDepositRoute = AuthenticatedDepositRouteImport.update({
   id: '/deposit',
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/help': typeof HelpRoute
   '/responsible-trading': typeof ResponsibleTradingRoute
+  '/bot': typeof AuthenticatedBotRoute
   '/deposit': typeof AuthenticatedDepositRoute
   '/history': typeof AuthenticatedHistoryRoute
   '/referrals': typeof AuthenticatedReferralsRoute
@@ -100,6 +107,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/help': typeof HelpRoute
   '/responsible-trading': typeof ResponsibleTradingRoute
+  '/bot': typeof AuthenticatedBotRoute
   '/deposit': typeof AuthenticatedDepositRoute
   '/history': typeof AuthenticatedHistoryRoute
   '/referrals': typeof AuthenticatedReferralsRoute
@@ -115,6 +123,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/help': typeof HelpRoute
   '/responsible-trading': typeof ResponsibleTradingRoute
+  '/_authenticated/bot': typeof AuthenticatedBotRoute
   '/_authenticated/deposit': typeof AuthenticatedDepositRoute
   '/_authenticated/history': typeof AuthenticatedHistoryRoute
   '/_authenticated/referrals': typeof AuthenticatedReferralsRoute
@@ -130,6 +139,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/help'
     | '/responsible-trading'
+    | '/bot'
     | '/deposit'
     | '/history'
     | '/referrals'
@@ -143,6 +153,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/help'
     | '/responsible-trading'
+    | '/bot'
     | '/deposit'
     | '/history'
     | '/referrals'
@@ -157,6 +168,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/help'
     | '/responsible-trading'
+    | '/_authenticated/bot'
     | '/_authenticated/deposit'
     | '/_authenticated/history'
     | '/_authenticated/referrals'
@@ -211,6 +223,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResponsibleTradingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/bot': {
+      id: '/_authenticated/bot'
+      path: '/bot'
+      fullPath: '/bot'
+      preLoaderRoute: typeof AuthenticatedBotRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/deposit': {
       id: '/_authenticated/deposit'
       path: '/deposit'
@@ -264,6 +283,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedBotRoute: typeof AuthenticatedBotRoute
   AuthenticatedDepositRoute: typeof AuthenticatedDepositRoute
   AuthenticatedHistoryRoute: typeof AuthenticatedHistoryRoute
   AuthenticatedReferralsRoute: typeof AuthenticatedReferralsRoute
@@ -274,6 +294,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedBotRoute: AuthenticatedBotRoute,
   AuthenticatedDepositRoute: AuthenticatedDepositRoute,
   AuthenticatedHistoryRoute: AuthenticatedHistoryRoute,
   AuthenticatedReferralsRoute: AuthenticatedReferralsRoute,
