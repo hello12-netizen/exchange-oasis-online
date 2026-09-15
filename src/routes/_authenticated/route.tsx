@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { BarChart3, ChevronDown, History, Radar, Wallet } from "lucide-react";
+import { BarChart3, Bot, ChevronDown, History, Radar, Wallet } from "lucide-react";
 import { AppMenu } from "@/components/AppMenu";
 import { Button } from "@/components/ui/button";
 import {
@@ -105,8 +105,9 @@ function Shell({ email, name }: { email: string | null; name: string | null }) {
         <Outlet />
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-background/95 backdrop-blur">
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-background/95 backdrop-blur">
         <NavItem to="/trade" icon={BarChart3} label="Trade" />
+        <NavItem to="/bot" icon={Bot} label="Bot" />
         <NavItem to="/scanner" icon={Radar} label="Scanner" />
         <NavItem to="/history" icon={History} label="Positions" />
         <NavItem to="/withdraw" icon={Wallet} label="Cashier" />
