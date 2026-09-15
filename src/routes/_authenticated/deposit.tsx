@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { requestDeposit } from "@/lib/money.functions";
+import { checkMpesaDeposit, KES_PER_USD, startMpesaDeposit } from "@/lib/mpesa.functions";
+import { walletQueryKey } from "@/lib/useWallet";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/deposit")({
