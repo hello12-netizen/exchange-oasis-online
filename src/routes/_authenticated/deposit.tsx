@@ -166,13 +166,18 @@ function DepositPage() {
               placeholder={selected.placeholder}
             />
           </div>
-          <Button type="submit" className="w-full" size="lg" disabled={busy}>
-            {busy && <Loader2 className="size-4 animate-spin" />}
-            Request deposit
+          <Button type="submit" className="w-full" size="lg" disabled={busy || waiting !== null}>
+            {(busy || waiting !== null) && <Loader2 className="size-4 animate-spin" />}
+            {method === "mpesa"
+              ? waiting
+                ? "Waiting for your M-Pesa PIN…"
+                : `Pay KES ${Math.max(1, Math.round(amount * KES_PER_USD))} with M-Pesa`
+              : "Request deposit"}
           </Button>
           <p className="text-xs text-muted-foreground">
-            Your request is recorded with a reference code. Funds appear in your real account once the
-            payment is confirmed.
+            {method === "mpesa"
+              ? "A payment request pops up on your phone. Enter your M-Pesa PIN and your balance updates automatically."
+              : "Your request is recorded with a reference code. Funds appear in your real account once the payment is confirmed."}
           </p>
         </form>
       )}
