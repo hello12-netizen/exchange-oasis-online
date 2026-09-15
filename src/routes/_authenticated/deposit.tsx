@@ -31,7 +31,7 @@ const METHODS = [
   {
     id: "mpesa" as const,
     name: "M-Pesa",
-    blurb: "Instant mobile money",
+    blurb: "Instant mobile money · paid on your phone",
     icon: Smartphone,
     field: "M-Pesa phone number",
     placeholder: "07XX XXX XXX",
@@ -59,16 +59,50 @@ function DepositPage() {
   const [amount, setAmount] = useState(20);
   const [account, setAccount] = useState("");
   const [busy, setBusy] = useState(false);
+  const [waiting, setWaiting] = useState<string | null>(null);
   const submitDeposit = useServerFn(requestDeposit);
+  const startMpesa = useServerFn(startMpesaDeposit);
+  const checkMpesa = useServerFn(checkMpesaDeposit);
   const queryClient = useQueryClient();
 
   const selected = METHODS.find((m) => m.id === method);
+
+  const pollMpesa = async (reference: string) => {
+    setWaiting(reference);
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => setTimeout(r, 3000));
+      const state = await checkMpesa({ data: { reference } });
+      if (state.status === "completed") {
+        await queryClient.invalidateQueries({ queryKey: walletQueryKey });
+        await queryClient.invalidateQueries({ queryKey: ["transactions"] });
+        toast.success(`Payment received — $${state.amount.toFixed(2)} added to your balance.`);
+        setWaiting(null);
+        setAccount("");
+        setMethod(null);
+        return;
+      }
+      if (state.status === "failed") {
+        toast.error(state.error ?? "The M-Pesa payment was not completed.");
+        setWaiting(null);
+        return;
+      }
+    }
+    toast.message("Still waiting for M-Pesa. Your balance updates as soon as the payment clears.");
+    setWaiting(null);
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!method) return;
     setBusy(true);
     try {
+      if (method === "mpesa") {
+        const res = await startMpesa({ data: { amountUsd: amount, phone: account } });
+        toast.success(`Check your phone: approve KES ${res.amountKes} to fund your account.`);
+        await queryClient.invalidateQueries({ queryKey: ["transactions"] });
+        void pollMpesa(res.reference);
+        return;
+      }
       const row = await submitDeposit({ data: { method, amount, account } });
       await queryClient.invalidateQueries({ queryKey: ["transactions"] });
       toast.success(`Deposit request ${row.reference} recorded. We'll confirm once payment clears.`);
