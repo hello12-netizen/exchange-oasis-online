@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
+  Bot,
   Gift,
   History,
   LifeBuoy,
@@ -16,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 
 const items = [
+  { to: "/bot", label: "Auto trading bot", icon: Bot },
   { to: "/scanner", label: "AI market scanner", icon: Radar },
   { to: "/deposit", label: "Deposit", icon: ArrowDownToLine },
   { to: "/withdraw", label: "Withdraw", icon: ArrowUpFromLine },
