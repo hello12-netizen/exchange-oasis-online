@@ -121,7 +121,7 @@ function NavItem({
   icon: Icon,
   label,
 }: {
-  to: "/trade" | "/scanner" | "/history" | "/withdraw";
+  to: "/trade" | "/bot" | "/scanner" | "/history" | "/withdraw";
   icon: typeof BarChart3;
   label: string;
 }) {
