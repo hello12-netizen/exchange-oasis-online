@@ -147,7 +147,7 @@ function TradePage() {
                 <ChevronDown className="size-4 text-muted-foreground" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
+            <DropdownMenuContent align="start" className="max-h-72 overflow-y-auto">
               {MARKETS.map((m) => (
                 <DropdownMenuItem key={m.id} onClick={() => setMarketId(m.id)}>
                   {m.label}
