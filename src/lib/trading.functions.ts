@@ -7,7 +7,7 @@ const EDGE = 0.976; // 2.4% house edge -> 95.2% profit on even/odd
 const placeTradeSchema = z.object({
   accountMode: z.enum(["demo", "real"]),
   market: z.string().min(1).max(40),
-  contractType: z.enum(["even_odd", "over_under", "matches_differs"]),
+  contractType: z.enum(["even_odd", "over_under", "matches_differs", "rise_fall"]),
   prediction: z.string().min(1).max(20),
   stake: z.number().positive().max(50000),
   entryPrice: z.number().positive(),
@@ -15,6 +15,9 @@ const placeTradeSchema = z.object({
 
 /** Win probability for a prediction, plus a validator. Returns null when invalid. */
 function winChance(contractType: string, prediction: string): number | null {
+  if (contractType === "rise_fall") {
+    return prediction === "rise" || prediction === "fall" ? 0.5 : null;
+  }
   if (contractType === "even_odd") {
     return prediction === "even" || prediction === "odd" ? 0.5 : null;
   }
@@ -74,11 +77,17 @@ export const placeTrade = createServerFn({ method: "POST" })
     const balance = Number(data.accountMode === "real" ? wallet.real_balance : wallet.demo_balance);
     if (stake > balance) throw new Error("Not enough funds in this account.");
 
-    const digit = randomDigit();
-    const won = didWin(data.contractType, data.prediction, digit);
+    const exitPrice = Math.round((data.entryPrice + (Math.random() - 0.5) * 6) * 100) / 100;
+    const won =
+      data.contractType === "rise_fall"
+        ? data.prediction === "rise"
+          ? exitPrice > data.entryPrice
+          : exitPrice < data.entryPrice
+        : didWin(data.contractType, data.prediction, digit);
     const multiplier = EDGE / chance;
     const payout = won ? Math.round(stake * multiplier * 100) / 100 : 0;
-    const exitPrice = Math.round((data.entryPrice + (Math.random() - 0.5) * 6) * 100) / 100;
+    const resultDigit =
+      data.contractType === "rise_fall" ? Math.round(exitPrice * 100) % 10 : digit;
     const newBalance = Math.round((balance - stake + payout) * 100) / 100;
 
     const balanceUpdate =
