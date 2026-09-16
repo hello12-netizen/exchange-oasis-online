@@ -36,7 +36,7 @@ export const Route = createFileRoute("/_authenticated/bot")({
   component: BotPage,
 });
 
-type Strategy = "even" | "odd" | "over" | "under" | "differs" | "alternate";
+type Strategy = "even" | "odd" | "over" | "under" | "differs" | "alternate" | "rise" | "fall";
 
 const STRATEGIES: { id: Strategy; label: string }[] = [
   { id: "even", label: "Always Even" },
@@ -45,6 +45,8 @@ const STRATEGIES: { id: Strategy; label: string }[] = [
   { id: "over", label: "Over barrier" },
   { id: "under", label: "Under barrier" },
   { id: "differs", label: "Differs barrier" },
+  { id: "rise", label: "Always Rise" },
+  { id: "fall", label: "Always Fall" },
 ];
 
 type LogRow = {
@@ -62,6 +64,9 @@ function contractFor(strategy: Strategy, barrier: number, index: number) {
   if (strategy === "alternate") {
     const side = index % 2 === 0 ? "even" : "odd";
     return { contractType: "even_odd" as const, prediction: side, label: side };
+  }
+  if (strategy === "rise" || strategy === "fall") {
+    return { contractType: "rise_fall" as const, prediction: strategy, label: strategy };
   }
   if (strategy === "differs") {
     return {

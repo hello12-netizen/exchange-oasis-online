@@ -66,7 +66,7 @@ function sampleMarkets(): MarketStat[] {
 const SYSTEM = `You are a trading market scanner for a synthetic 1-second tick platform.
 Markets are random walks: no strategy has a positive long-run edge. Rank markets on
 recent measured behaviour only, keep confidence modest (40-70), and never promise profit.
-Contract types available: even_odd, over_under, matches_differs.
+Contract types available: even_odd, over_under, matches_differs, rise_fall.
 Reply as JSON only.`;
 
 export const scanMarkets = createServerFn({ method: "POST" })
@@ -97,7 +97,7 @@ export const scanMarkets = createServerFn({ method: "POST" })
           {
             role: "user",
             content: `Recent 120-tick stats as json: ${JSON.stringify(stats)}.
-Return json of shape {"summary": string, "picks": [{"market": marketId, "contract": "even_odd"|"over_under"|"matches_differs", "prediction": string like "even", "over:4" or "differs:7", "confidence": number 40-70, "reason": string under 120 chars}]}.
+Return json of shape {"summary": string, "picks": [{"market": marketId, "contract": "even_odd"|"over_under"|"matches_differs"|"rise_fall", "prediction": string like "even", "over:4", "differs:7" or "rise", "confidence": number 40-70, "reason": string under 120 chars}]}.
 Give exactly 3 picks, best first, covering the strongest markets.`,
           },
         ],
