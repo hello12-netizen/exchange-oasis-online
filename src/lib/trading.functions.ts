@@ -77,6 +77,7 @@ export const placeTrade = createServerFn({ method: "POST" })
     const balance = Number(data.accountMode === "real" ? wallet.real_balance : wallet.demo_balance);
     if (stake > balance) throw new Error("Not enough funds in this account.");
 
+    const digit = randomDigit();
     const exitPrice = Math.round((data.entryPrice + (Math.random() - 0.5) * 6) * 100) / 100;
     const won =
       data.contractType === "rise_fall"
@@ -111,7 +112,7 @@ export const placeTrade = createServerFn({ method: "POST" })
       payout,
       entry_price: data.entryPrice,
       exit_price: exitPrice,
-      result_digit: digit,
+      result_digit: resultDigit,
       outcome: won ? "won" : "lost",
       settled_at: new Date().toISOString(),
     });
@@ -119,7 +120,7 @@ export const placeTrade = createServerFn({ method: "POST" })
 
     return {
       won,
-      digit,
+      digit: resultDigit,
       payout,
       stake,
       profit: Math.round((payout - stake) * 100) / 100,
