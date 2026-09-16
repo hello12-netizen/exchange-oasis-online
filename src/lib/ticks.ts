@@ -8,6 +8,18 @@ export const MARKETS = [
   { id: "vol50_1s", label: "Vol 50 (1s)", base: 310, vol: 0.9 },
   { id: "vol75_1s", label: "Vol 75 (1s)", base: 1280, vol: 3.1 },
   { id: "vol100_1s", label: "Vol 100 (1s)", base: 780, vol: 2.2 },
+  { id: "vol10", label: "Volatility 10", base: 6200, vol: 1.1 },
+  { id: "vol15_1s", label: "Vol 15 (1s)", base: 4100, vol: 1.8 },
+  { id: "vol25", label: "Volatility 25", base: 2750, vol: 1.6 },
+  { id: "vol30_1s", label: "Vol 30 (1s)", base: 1950, vol: 2.4 },
+  { id: "vol50", label: "Volatility 50", base: 245, vol: 0.6 },
+  { id: "vol75", label: "Volatility 75", base: 4350, vol: 2.8 },
+  { id: "vol90_1s", label: "Vol 90 (1s)", base: 1620, vol: 3.6 },
+  { id: "vol100", label: "Volatility 100", base: 1580, vol: 3.4 },
+  { id: "vol150_1s", label: "Vol 150 (1s)", base: 990, vol: 5.2 },
+  { id: "vol200_1s", label: "Vol 200 (1s)", base: 1450, vol: 6.4 },
+  { id: "vol250_1s", label: "Vol 250 (1s)", base: 870, vol: 7.5 },
+  { id: "vol300_1s", label: "Vol 300 (1s)", base: 1120, vol: 8.8 },
 ] as const;
 
 const DEFAULT_MARKET = MARKETS[0]!;
