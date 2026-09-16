@@ -1,28 +1,75 @@
 import { useMemo } from "react";
 import type { Tick } from "@/lib/ticks";
 
-type Props = { ticks: Tick[]; up: boolean; height?: number };
+export type ChartType = "area" | "line" | "candle" | "hollow" | "bar";
 
-export function TickChart({ ticks, up, height = 240 }: Props) {
-  const { path, area, lastX, lastY, labels, min, max } = useMemo(() => {
+export const CHART_TYPES: { id: ChartType; label: string }[] = [
+  { id: "area", label: "Area" },
+  { id: "line", label: "Line" },
+  { id: "candle", label: "Candles" },
+  { id: "hollow", label: "Hollow candles" },
+  { id: "bar", label: "Bars (OHLC)" },
+];
+
+type Props = { ticks: Tick[]; up: boolean; height?: number; type?: ChartType };
+
+type Candle = { o: number; h: number; l: number; c: number };
+
+const GROUP = 5;
+
+function toCandles(ticks: Tick[]): Candle[] {
+  const out: Candle[] = [];
+  for (let i = 0; i < ticks.length; i += GROUP) {
+    const slice = ticks.slice(i, i + GROUP);
+    if (!slice.length) continue;
+    const prices = slice.map((t) => t.price);
+    out.push({
+      o: prices[0]!,
+      c: prices[prices.length - 1]!,
+      h: Math.max(...prices),
+      l: Math.min(...prices),
+    });
+  }
+  return out;
+}
+
+export function TickChart({ ticks, up, height = 240, type = "area" }: Props) {
+  const candleMode = type === "candle" || type === "hollow" || type === "bar";
+
+  const model = useMemo(() => {
     const w = 1000;
     const h = height;
-    const prices = ticks.map((t) => t.price);
-    const lo = Math.min(...prices);
-    const hi = Math.max(...prices);
+    const candles = candleMode ? toCandles(ticks) : [];
+
+    const prices = candleMode
+      ? candles.flatMap((c) => [c.h, c.l])
+      : ticks.map((t) => t.price);
+    const lo = prices.length ? Math.min(...prices) : 0;
+    const hi = prices.length ? Math.max(...prices) : 1;
     const pad = (hi - lo) * 0.15 || 1;
     const min = lo - pad;
     const max = hi + pad;
-    const x = (i: number) => (i / Math.max(ticks.length - 1, 1)) * (w - 90);
-    const y = (p: number) => h - 24 - ((p - min) / (max - min)) * (h - 48);
 
-    const d = ticks.map((t, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(t.price).toFixed(1)}`).join(" ");
+    const plotW = w - 90;
+    const y = (p: number) => h - 24 - ((p - min) / (max - min)) * (h - 48);
+    const x = (i: number, n: number) => (i / Math.max(n - 1, 1)) * plotW;
+
+    const d = ticks
+      .map((t, i) => `${i === 0 ? "M" : "L"}${x(i, ticks.length).toFixed(1)},${y(t.price).toFixed(1)}`)
+      .join(" ");
     const lastIndex = ticks.length - 1;
 
+    const slot = plotW / Math.max(candles.length, 1);
+    const bodyW = Math.max(Math.min(slot * 0.62, 26), 3);
+
     return {
+      candles,
+      slot,
+      bodyW,
+      y,
       path: d,
-      area: ticks.length ? `${d} L${x(lastIndex).toFixed(1)},${h} L0,${h} Z` : "",
-      lastX: ticks.length ? x(lastIndex) : 0,
+      area: ticks.length ? `${d} L${x(lastIndex, ticks.length).toFixed(1)},${h} L0,${h} Z` : "",
+      lastX: ticks.length ? x(lastIndex, ticks.length) : 0,
       lastY: ticks.length ? y(ticks[lastIndex]!.price) : 0,
       labels: [0, 0.25, 0.5, 0.75, 1].map((f) => ({
         value: max - f * (max - min),
@@ -31,7 +78,7 @@ export function TickChart({ ticks, up, height = 240 }: Props) {
       min,
       max,
     };
-  }, [ticks, height]);
+  }, [ticks, height, candleMode]);
 
   if (!ticks.length) {
     return <div className="h-[240px] w-full animate-pulse rounded-xl bg-surface" />;
@@ -39,6 +86,7 @@ export function TickChart({ ticks, up, height = 240 }: Props) {
 
   const stroke = up ? "var(--color-rise)" : "var(--color-fall)";
   const last = ticks[ticks.length - 1]!;
+  const { candles, slot, bodyW, y, labels, min, max, path, area, lastX, lastY } = model;
 
   return (
     <svg
@@ -68,8 +116,56 @@ export function TickChart({ ticks, up, height = 240 }: Props) {
         </text>
       ))}
 
-      <path d={area} fill="url(#tickfill)" />
-      <path d={path} fill="none" stroke={stroke} strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+      {type === "area" && <path d={area} fill="url(#tickfill)" />}
+
+      {(type === "area" || type === "line") && (
+        <path d={path} fill="none" stroke={stroke} strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+      )}
+
+      {candleMode &&
+        candles.map((c, i) => {
+          const cx = i * slot + slot / 2;
+          const rising = c.c >= c.o;
+          const color = rising ? "var(--color-rise)" : "var(--color-fall)";
+          const top = y(Math.max(c.o, c.c));
+          const bottom = y(Math.min(c.o, c.c));
+          const bodyH = Math.max(bottom - top, 1);
+
+          if (type === "bar") {
+            return (
+              <g key={i} stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke">
+                <line x1={cx} x2={cx} y1={y(c.h)} y2={y(c.l)} />
+                <line x1={cx - bodyW / 2} x2={cx} y1={y(c.o)} y2={y(c.o)} />
+                <line x1={cx} x2={cx + bodyW / 2} y1={y(c.c)} y2={y(c.c)} />
+              </g>
+            );
+          }
+
+          const hollow = type === "hollow" && rising;
+          return (
+            <g key={i}>
+              <line
+                x1={cx}
+                x2={cx}
+                y1={y(c.h)}
+                y2={y(c.l)}
+                stroke={color}
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+              />
+              <rect
+                x={cx - bodyW / 2}
+                y={top}
+                width={bodyW}
+                height={bodyH}
+                fill={hollow ? "transparent" : color}
+                stroke={color}
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+              />
+            </g>
+          );
+        })}
 
       <line
         x1="0"
@@ -81,8 +177,8 @@ export function TickChart({ ticks, up, height = 240 }: Props) {
         strokeWidth="1"
         opacity="0.5"
       />
-      <circle cx={lastX} cy={lastY} r="5" fill={stroke} />
-      <g transform={`translate(${Math.min(lastX + 10, 830)}, ${lastY - 14})`}>
+      {!candleMode && <circle cx={lastX} cy={lastY} r="5" fill={stroke} />}
+      <g transform={`translate(${Math.min(candleMode ? 830 : lastX + 10, 830)}, ${lastY - 14})`}>
         <rect width="160" height="28" rx="6" fill={stroke} />
         <text x="80" y="19" textAnchor="middle" style={{ fontSize: 16, fontWeight: 600 }} fill="black">
           {last.price.toFixed(2)}
