@@ -35,12 +35,13 @@ export const Route = createFileRoute("/_authenticated/trade")({
   component: TradePage,
 });
 
-type ContractType = "matches_differs" | "even_odd" | "over_under";
+type ContractType = "matches_differs" | "even_odd" | "over_under" | "rise_fall";
 
 const TABS: { id: ContractType; label: string }[] = [
-  { id: "matches_differs", label: "Matches/Differs" },
+  { id: "matches_differs", label: "Matches" },
   { id: "even_odd", label: "Even/Odd" },
   { id: "over_under", label: "Over/Under" },
+  { id: "rise_fall", label: "Rise/Fall" },
 ];
 
 const QUICK_STAKES = [1, 5, 10, 25, 50, 100];
@@ -48,7 +49,7 @@ const EDGE = 0.976;
 
 function payoutFor(contract: ContractType, side: "a" | "b", barrier: number) {
   const chance =
-    contract === "even_odd"
+    contract === "rise_fall" || contract === "even_odd"
       ? 0.5
       : contract === "over_under"
         ? side === "a"
@@ -76,17 +77,19 @@ function TradePage() {
   const up = change >= 0;
 
   const sides =
-    contract === "even_odd"
-      ? { a: { label: "Even", prediction: "even" }, b: { label: "Odd", prediction: "odd" } }
-      : contract === "over_under"
-        ? {
-            a: { label: `Over ${barrier}`, prediction: `over:${barrier}` },
-            b: { label: `Under ${barrier}`, prediction: `under:${barrier}` },
-          }
-        : {
-            a: { label: `Matches ${barrier}`, prediction: `matches:${barrier}` },
-            b: { label: `Differs ${barrier}`, prediction: `differs:${barrier}` },
-          };
+    contract === "rise_fall"
+      ? { a: { label: "Rise", prediction: "rise" }, b: { label: "Fall", prediction: "fall" } }
+      : contract === "even_odd"
+        ? { a: { label: "Even", prediction: "even" }, b: { label: "Odd", prediction: "odd" } }
+        : contract === "over_under"
+          ? {
+              a: { label: `Over ${barrier}`, prediction: `over:${barrier}` },
+              b: { label: `Under ${barrier}`, prediction: `under:${barrier}` },
+            }
+          : {
+              a: { label: `Matches ${barrier}`, prediction: `matches:${barrier}` },
+              b: { label: `Differs ${barrier}`, prediction: `differs:${barrier}` },
+            };
 
   const submit = async (side: "a" | "b") => {
     if (!latest) return;
@@ -120,7 +123,7 @@ function TradePage() {
 
   return (
     <div className="mx-auto w-full max-w-2xl px-3 pb-6">
-      <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-surface p-1">
+      <div className="mt-3 grid grid-cols-4 gap-1 rounded-xl bg-surface p-1">
         {TABS.map((tab) => (
           <button
             key={tab.id}
