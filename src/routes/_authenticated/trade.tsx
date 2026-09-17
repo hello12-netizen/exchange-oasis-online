@@ -69,6 +69,12 @@ function TradePage() {
   const [stake, setStake] = useState(10);
   const [pending, setPending] = useState<"a" | "b" | null>(null);
   const [chartType, setChartType] = useState<ChartType>("area");
+  const [activeIndicators, setActiveIndicators] = useState<IndicatorId[]>([]);
+
+  const toggleIndicator = (id: IndicatorId) =>
+    setActiveIndicators((prev) =>
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id],
+    );
 
   const { market, ticks, latest, change, digitPercents } = useTickStream(marketId);
   const { mode } = useAccountMode();
