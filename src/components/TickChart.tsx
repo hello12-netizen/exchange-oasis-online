@@ -209,6 +209,19 @@ export function TickChart({ ticks, up, height = 240, type = "area", indicators =
           );
         })}
 
+      {overlays.map((o) => (
+        <path
+          key={o.key}
+          d={o.d}
+          fill="none"
+          stroke={o.color}
+          strokeWidth="1.5"
+          strokeDasharray={o.dash}
+          opacity="0.9"
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+
       <line
         x1="0"
         x2="1000"
