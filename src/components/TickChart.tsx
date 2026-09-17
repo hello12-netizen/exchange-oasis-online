@@ -12,7 +12,13 @@ export const CHART_TYPES: { id: ChartType; label: string }[] = [
   { id: "bar", label: "Bars (OHLC)" },
 ];
 
-type Props = { ticks: Tick[]; up: boolean; height?: number; type?: ChartType };
+type Props = {
+  ticks: Tick[];
+  up: boolean;
+  height?: number;
+  type?: ChartType;
+  indicators?: IndicatorId[];
+};
 
 type Candle = { o: number; h: number; l: number; c: number };
 
