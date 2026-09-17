@@ -5,7 +5,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { ChevronDown, Loader2, Minus, Plus } from "lucide-react";
 import { DigitStats } from "@/components/DigitStats";
-import { CHART_TYPES, TickChart, type ChartType } from "@/components/TickChart";
+import { CHART_TYPES, IndicatorPane, TickChart, type ChartType } from "@/components/TickChart";
+import { INDICATORS, type IndicatorId } from "@/lib/indicators";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -68,6 +69,12 @@ function TradePage() {
   const [stake, setStake] = useState(10);
   const [pending, setPending] = useState<"a" | "b" | null>(null);
   const [chartType, setChartType] = useState<ChartType>("area");
+  const [activeIndicators, setActiveIndicators] = useState<IndicatorId[]>([]);
+
+  const toggleIndicator = (id: IndicatorId) =>
+    setActiveIndicators((prev) =>
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id],
+    );
 
   const { market, ticks, latest, change, digitPercents } = useTickStream(marketId);
   const { mode } = useAccountMode();
@@ -197,7 +204,32 @@ function TradePage() {
           ))}
         </div>
 
-        <TickChart ticks={ticks} up={up} type={chartType} />
+        <div className="mb-2 flex gap-1 overflow-x-auto">
+          {INDICATORS.map((ind) => (
+            <button
+              key={ind.id}
+              type="button"
+              onClick={() => toggleIndicator(ind.id)}
+              aria-pressed={activeIndicators.includes(ind.id)}
+              className={cn(
+                "shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
+                activeIndicators.includes(ind.id)
+                  ? "bg-rise/15 text-rise ring-1 ring-rise"
+                  : "bg-surface text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {ind.label}
+            </button>
+          ))}
+        </div>
+
+        <TickChart ticks={ticks} up={up} type={chartType} indicators={activeIndicators} />
+
+        {INDICATORS.filter((i) => i.pane === "sub" && activeIndicators.includes(i.id)).map((i) => (
+          <div key={i.id} className="mt-2">
+            <IndicatorPane ticks={ticks} indicator={i.id} />
+          </div>
+        ))}
 
         <div className="mt-3">
           <DigitStats
