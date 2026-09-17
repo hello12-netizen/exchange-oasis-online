@@ -204,7 +204,32 @@ function TradePage() {
           ))}
         </div>
 
-        <TickChart ticks={ticks} up={up} type={chartType} />
+        <div className="mb-2 flex gap-1 overflow-x-auto">
+          {INDICATORS.map((ind) => (
+            <button
+              key={ind.id}
+              type="button"
+              onClick={() => toggleIndicator(ind.id)}
+              aria-pressed={activeIndicators.includes(ind.id)}
+              className={cn(
+                "shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
+                activeIndicators.includes(ind.id)
+                  ? "bg-rise/15 text-rise ring-1 ring-rise"
+                  : "bg-surface text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {ind.label}
+            </button>
+          ))}
+        </div>
+
+        <TickChart ticks={ticks} up={up} type={chartType} indicators={activeIndicators} />
+
+        {INDICATORS.filter((i) => i.pane === "sub" && activeIndicators.includes(i.id)).map((i) => (
+          <div key={i.id} className="mt-2">
+            <IndicatorPane ticks={ticks} indicator={i.id} />
+          </div>
+        ))}
 
         <div className="mt-3">
           <DigitStats
