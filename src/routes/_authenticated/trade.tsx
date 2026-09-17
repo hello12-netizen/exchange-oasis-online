@@ -169,7 +169,25 @@ function TradePage() {
           </div>
         </div>
 
-        <TickChart ticks={ticks} up={up} />
+        <div className="mb-2 flex gap-1 overflow-x-auto">
+          {CHART_TYPES.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setChartType(c.id)}
+              className={cn(
+                "shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
+                chartType === c.id
+                  ? "bg-primary/15 text-primary ring-1 ring-primary"
+                  : "bg-surface text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+
+        <TickChart ticks={ticks} up={up} type={chartType} />
 
         <div className="mt-3">
           <DigitStats
