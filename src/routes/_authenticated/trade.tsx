@@ -16,7 +16,7 @@ import {
 import { useAccountMode } from "@/lib/account-mode";
 import { lastDigit, MARKETS, useTickStream } from "@/lib/ticks";
 import { placeTrade } from "@/lib/trading.functions";
-import { useWallet, walletQueryKey } from "@/lib/useWallet";
+import { formatMoney, useWallet, walletQueryKey } from "@/lib/useWallet";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/trade")({
@@ -73,6 +73,8 @@ function TradePage() {
   const { mode } = useAccountMode();
   const queryClient = useQueryClient();
   const runTrade = useServerFn(placeTrade);
+  const { data: wallet } = useWallet();
+  const balance = Number((mode === "real" ? wallet?.real_balance : wallet?.demo_balance) ?? 0);
 
   const currentDigit = latest ? lastDigit(latest.price) : 0;
   const up = change >= 0;
