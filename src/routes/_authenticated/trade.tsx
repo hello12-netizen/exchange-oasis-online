@@ -5,7 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { ChevronDown, Loader2, Minus, Plus } from "lucide-react";
 import { DigitStats } from "@/components/DigitStats";
-import { TickChart } from "@/components/TickChart";
+import { CHART_TYPES, TickChart, type ChartType } from "@/components/TickChart";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -67,6 +67,7 @@ function TradePage() {
   const [barrier, setBarrier] = useState(5);
   const [stake, setStake] = useState(10);
   const [pending, setPending] = useState<"a" | "b" | null>(null);
+  const [chartType, setChartType] = useState<ChartType>("area");
 
   const { market, ticks, latest, change, digitPercents } = useTickStream(marketId);
   const { mode } = useAccountMode();
@@ -168,7 +169,25 @@ function TradePage() {
           </div>
         </div>
 
-        <TickChart ticks={ticks} up={up} />
+        <div className="mb-2 flex gap-1 overflow-x-auto">
+          {CHART_TYPES.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setChartType(c.id)}
+              className={cn(
+                "shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
+                chartType === c.id
+                  ? "bg-primary/15 text-primary ring-1 ring-primary"
+                  : "bg-surface text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+
+        <TickChart ticks={ticks} up={up} type={chartType} />
 
         <div className="mt-3">
           <DigitStats
