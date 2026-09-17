@@ -16,7 +16,7 @@ import {
 import { useAccountMode } from "@/lib/account-mode";
 import { lastDigit, MARKETS, useTickStream } from "@/lib/ticks";
 import { placeTrade } from "@/lib/trading.functions";
-import { walletQueryKey } from "@/lib/useWallet";
+import { useWallet, walletQueryKey } from "@/lib/useWallet";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/trade")({
