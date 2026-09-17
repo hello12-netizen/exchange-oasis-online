@@ -120,7 +120,7 @@ export function TickChart({ ticks, up, height = 240, type = "area", indicators =
       min,
       max,
     };
-  }, [ticks, height, candleMode]);
+  }, [ticks, height, candleMode, indicators]);
 
   if (!ticks.length) {
     return <div className="h-[240px] w-full animate-pulse rounded-xl bg-surface" />;
