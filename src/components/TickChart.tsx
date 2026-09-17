@@ -243,3 +243,148 @@ export function TickChart({ ticks, up, height = 240, type = "area", indicators =
     </svg>
   );
 }
+
+/** Sub-pane for oscillator style indicators (RSI, MACD, Stochastic, ATR). */
+export function IndicatorPane({
+  ticks,
+  indicator,
+  height = 90,
+}: {
+  ticks: Tick[];
+  indicator: IndicatorId;
+  height?: number;
+}) {
+  const model = useMemo(() => {
+    const series = ticks.map((t) => t.price);
+    const w = 1000;
+    const plotW = w - 90;
+    const x = (i: number, n: number) => (i / Math.max(n - 1, 1)) * plotW;
+
+    let lines: { key: string; vals: (number | null)[]; color: string }[] = [];
+    let bars: (number | null)[] | null = null;
+    let lo = 0;
+    let hi = 100;
+    let guides: number[] = [];
+    let label = "";
+
+    if (indicator === "rsi") {
+      lines = [{ key: "rsi", vals: rsi(series, 14), color: "var(--color-primary)" }];
+      guides = [30, 70];
+      label = "RSI 14";
+    } else if (indicator === "stochastic") {
+      const s = stochastic(series, 14, 3);
+      lines = [
+        { key: "k", vals: s.k, color: "var(--color-primary)" },
+        { key: "d", vals: s.d, color: "var(--color-muted-foreground)" },
+      ];
+      guides = [20, 80];
+      label = "Stochastic 14";
+    } else if (indicator === "macd") {
+      const m = macd(series);
+      lines = [
+        { key: "macd", vals: m.line, color: "var(--color-primary)" },
+        { key: "signal", vals: m.signal, color: "var(--color-muted-foreground)" },
+      ];
+      bars = m.hist;
+      const all = [...m.line, ...m.signal, ...m.hist].filter((v): v is number => v != null);
+      const span = Math.max(...all.map((v) => Math.abs(v)), 0.01);
+      lo = -span;
+      hi = span;
+      guides = [0];
+      label = "MACD 12/26/9";
+    } else {
+      const vals = atr(series, 14);
+      lines = [{ key: "atr", vals, color: "var(--color-primary)" }];
+      const defined = vals.filter((v): v is number => v != null);
+      lo = 0;
+      hi = Math.max(...defined, 0.01) * 1.2;
+      label = "ATR 14";
+    }
+
+    const y = (v: number) => height - 8 - ((v - lo) / (hi - lo || 1)) * (height - 20);
+    const toPath = (vals: (number | null)[]) => {
+      let out = "";
+      let started = false;
+      vals.forEach((v, i) => {
+        if (v == null) return;
+        out += `${started ? "L" : "M"}${x(i, vals.length).toFixed(1)},${y(v).toFixed(1)} `;
+        started = true;
+      });
+      return out.trim();
+    };
+
+    return {
+      label,
+      paths: lines.map((l) => ({ key: l.key, color: l.color, d: toPath(l.vals) })),
+      guides: guides.map((g) => ({ value: g, y: y(g) })),
+      bars:
+        bars?.map((v, i) => ({
+          x: x(i, bars!.length),
+          v,
+          y0: y(0),
+          y1: v == null ? y(0) : y(v),
+        })) ?? [],
+      barW: Math.max(plotW / Math.max(series.length, 1) - 1, 1),
+      last: lines[0]?.vals[lines[0].vals.length - 1] ?? null,
+    };
+  }, [ticks, indicator, height]);
+
+  return (
+    <svg
+      viewBox={`0 0 1000 ${height}`}
+      className="w-full rounded-xl bg-surface"
+      style={{ height }}
+      preserveAspectRatio="none"
+      role="img"
+      aria-label={model.label}
+    >
+      {model.guides.map((g) => (
+        <line
+          key={g.value}
+          x1="0"
+          x2="910"
+          y1={g.y}
+          y2={g.y}
+          stroke="currentColor"
+          className="text-muted-foreground"
+          strokeDasharray="4 8"
+          strokeWidth="1"
+          opacity="0.4"
+        />
+      ))}
+      {model.bars.map((b, i) =>
+        b.v == null ? null : (
+          <rect
+            key={i}
+            x={b.x}
+            y={Math.min(b.y0, b.y1)}
+            width={model.barW}
+            height={Math.max(Math.abs(b.y1 - b.y0), 1)}
+            fill={b.v >= 0 ? "var(--color-rise)" : "var(--color-fall)"}
+            opacity="0.55"
+          />
+        ),
+      )}
+      {model.paths.map((p) => (
+        <path
+          key={p.key}
+          d={p.d}
+          fill="none"
+          stroke={p.color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+      <text
+        x="998"
+        y="18"
+        textAnchor="end"
+        className="fill-muted-foreground"
+        style={{ fontSize: 15, fontVariantNumeric: "tabular-nums" }}
+      >
+        {model.label}
+        {model.last != null ? ` ${model.last.toFixed(2)}` : ""}
+      </text>
+    </svg>
+  );
+}
