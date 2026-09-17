@@ -94,6 +94,14 @@ function TradePage() {
 
   const submit = async (side: "a" | "b") => {
     if (!latest) return;
+    if (stake > balance) {
+      toast.error(
+        mode === "real"
+          ? `Your real balance is $${formatMoney(balance)}. Lower the stake or deposit first.`
+          : `Your demo balance is $${formatMoney(balance)}. Lower the stake to keep trading.`,
+      );
+      return;
+    }
     setPending(side);
     try {
       const result = await runTrade({
