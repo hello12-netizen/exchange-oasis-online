@@ -40,7 +40,9 @@ function toCandles(ticks: Tick[]): Candle[] {
   return out;
 }
 
-export function TickChart({ ticks, up, height = 240, type = "area" }: Props) {
+const EMPTY: IndicatorId[] = [];
+
+export function TickChart({ ticks, up, height = 240, type = "area", indicators = EMPTY }: Props) {
   const candleMode = type === "candle" || type === "hollow" || type === "bar";
 
   const model = useMemo(() => {
