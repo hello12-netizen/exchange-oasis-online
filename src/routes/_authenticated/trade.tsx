@@ -5,7 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { ChevronDown, Loader2, Minus, Plus } from "lucide-react";
 import { DigitStats } from "@/components/DigitStats";
-import { TickChart } from "@/components/TickChart";
+import { CHART_TYPES, TickChart, type ChartType } from "@/components/TickChart";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -67,6 +67,7 @@ function TradePage() {
   const [barrier, setBarrier] = useState(5);
   const [stake, setStake] = useState(10);
   const [pending, setPending] = useState<"a" | "b" | null>(null);
+  const [chartType, setChartType] = useState<ChartType>("area");
 
   const { market, ticks, latest, change, digitPercents } = useTickStream(marketId);
   const { mode } = useAccountMode();
