@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { Tick } from "@/lib/ticks";
+import { atr, bollinger, ema, macd, rsi, sma, stochastic, type IndicatorId } from "@/lib/indicators";
 
 export type ChartType = "area" | "line" | "candle" | "hollow" | "bar";
 
