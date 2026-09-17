@@ -128,7 +128,7 @@ export function TickChart({ ticks, up, height = 240, type = "area", indicators =
 
   const stroke = up ? "var(--color-rise)" : "var(--color-fall)";
   const last = ticks[ticks.length - 1]!;
-  const { candles, slot, bodyW, y, labels, min, max, path, area, lastX, lastY } = model;
+  const { candles, slot, bodyW, y, labels, min, max, path, area, lastX, lastY, overlays } = model;
 
   return (
     <svg
