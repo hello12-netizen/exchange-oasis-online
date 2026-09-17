@@ -71,11 +71,44 @@ export function TickChart({ ticks, up, height = 240, type = "area", indicators =
     const slot = plotW / Math.max(candles.length, 1);
     const bodyW = Math.max(Math.min(slot * 0.62, 26), 3);
 
+    const series = ticks.map((t) => t.price);
+    const toPath = (vals: (number | null)[]) => {
+      let out = "";
+      let started = false;
+      vals.forEach((v, i) => {
+        if (v == null) return;
+        out += `${started ? "L" : "M"}${x(i, vals.length).toFixed(1)},${y(v).toFixed(1)} `;
+        started = true;
+      });
+      return out.trim();
+    };
+
+    const overlays: { key: string; d: string; color: string; dash?: string }[] = [];
+    if (indicators.includes("sma")) {
+      overlays.push({ key: "sma", d: toPath(sma(series, 20)), color: "var(--color-primary)" });
+    }
+    if (indicators.includes("ema")) {
+      overlays.push({
+        key: "ema",
+        d: toPath(ema(series, 10)),
+        color: "var(--color-muted-foreground)",
+      });
+    }
+    if (indicators.includes("bollinger")) {
+      const bb = bollinger(series, 20, 2);
+      overlays.push(
+        { key: "bb-u", d: toPath(bb.upper), color: "var(--color-primary)", dash: "4 6" },
+        { key: "bb-m", d: toPath(bb.mid), color: "var(--color-primary)", dash: "2 6" },
+        { key: "bb-l", d: toPath(bb.lower), color: "var(--color-primary)", dash: "4 6" },
+      );
+    }
+
     return {
       candles,
       slot,
       bodyW,
       y,
+      overlays,
       path: d,
       area: ticks.length ? `${d} L${x(lastIndex, ticks.length).toFixed(1)},${h} L0,${h} Z` : "",
       lastX: ticks.length ? x(lastIndex, ticks.length) : 0,
