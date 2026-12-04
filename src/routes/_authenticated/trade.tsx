@@ -5,7 +5,14 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { ChevronDown, Loader2, Minus, Plus } from "lucide-react";
 import { DigitStats } from "@/components/DigitStats";
-import { CHART_TYPES, IndicatorPane, TickChart, type ChartType } from "@/components/TickChart";
+import {
+  CANDLE_INTERVALS,
+  CHART_TYPES,
+  IndicatorPane,
+  TickChart,
+  type CandleInterval,
+  type ChartType,
+} from "@/components/TickChart";
 import { INDICATORS, type IndicatorId } from "@/lib/indicators";
 import { Button } from "@/components/ui/button";
 import {
@@ -69,6 +76,7 @@ function TradePage() {
   const [stake, setStake] = useState(10);
   const [pending, setPending] = useState<"a" | "b" | null>(null);
   const [chartType, setChartType] = useState<ChartType>("area");
+  const [candleInterval, setCandleInterval] = useState<CandleInterval>("1m");
   const [activeIndicators, setActiveIndicators] = useState<IndicatorId[]>([]);
 
   const toggleIndicator = (id: IndicatorId) =>
@@ -186,6 +194,30 @@ function TradePage() {
           </div>
         </div>
 
+        {(chartType === "candle" || chartType === "hollow" || chartType === "bar") && (
+          <div className="mb-2 flex gap-1" role="group" aria-label="Candle time interval">
+            {CANDLE_INTERVALS.map((interval) => (
+              <Button
+                key={interval.id}
+                type="button"
+                size="sm"
+                variant="ghost"
+                aria-pressed={candleInterval === interval.id}
+                title={`${interval.description} candle interval`}
+                onClick={() => setCandleInterval(interval.id)}
+                className={cn(
+                  "h-7 px-2.5 text-xs",
+                  candleInterval === interval.id
+                    ? "bg-primary/15 text-primary ring-1 ring-primary"
+                    : "bg-surface text-muted-foreground",
+                )}
+              >
+                {interval.label}
+              </Button>
+            ))}
+          </div>
+        )}
+
         <div className="mb-2 flex gap-1 overflow-x-auto">
           {CHART_TYPES.map((c) => (
             <button
@@ -223,7 +255,13 @@ function TradePage() {
           ))}
         </div>
 
-        <TickChart ticks={ticks} up={up} type={chartType} indicators={activeIndicators} />
+        <TickChart
+          ticks={ticks}
+          up={up}
+          type={chartType}
+          candleInterval={candleInterval}
+          indicators={activeIndicators}
+        />
 
         {INDICATORS.filter((i) => i.pane === "sub" && activeIndicators.includes(i.id)).map((i) => (
           <div key={i.id} className="mt-2">

@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep time-based candle bucketing in `TickChart`, using the shared one-second tick history so chart timeframe changes never alter trade settlement or tick-based indicators.

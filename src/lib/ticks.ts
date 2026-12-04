@@ -28,7 +28,8 @@ export function lastDigit(price: number) {
   return Math.round(price * 100) % 10;
 }
 
-const MAX_TICKS = 90;
+// Retain two hours of one-second prices for minute-based chart candles.
+const MAX_TICKS = 2 * 60 * 60;
 
 /** Simulated live tick feed. One tick per second, random walk around the market base. */
 export function useTickStream(marketId: string) {

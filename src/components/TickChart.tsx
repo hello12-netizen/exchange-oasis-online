@@ -12,43 +12,64 @@ export const CHART_TYPES: { id: ChartType; label: string }[] = [
   { id: "bar", label: "Bars (OHLC)" },
 ];
 
+export const CANDLE_INTERVALS = [
+  { id: "1m", label: "1 min", intervalMs: 60_000, description: "1-minute" },
+  { id: "5m", label: "5 min", intervalMs: 300_000, description: "5-minute" },
+  { id: "15m", label: "15 min", intervalMs: 900_000, description: "15-minute" },
+] as const;
+
+export type CandleInterval = (typeof CANDLE_INTERVALS)[number]["id"];
+
 type Props = {
   ticks: Tick[];
   up: boolean;
   height?: number;
   type?: ChartType;
+  candleInterval?: CandleInterval;
   indicators?: IndicatorId[];
 };
 
-type Candle = { o: number; h: number; l: number; c: number };
+type Candle = { t: number; o: number; h: number; l: number; c: number };
 
-const GROUP = 5;
-
-function toCandles(ticks: Tick[]): Candle[] {
+function toCandles(ticks: Tick[], interval: CandleInterval): Candle[] {
   const out: Candle[] = [];
-  for (let i = 0; i < ticks.length; i += GROUP) {
-    const slice = ticks.slice(i, i + GROUP);
-    if (!slice.length) continue;
-    const prices = slice.map((t) => t.price);
-    out.push({
-      o: prices[0]!,
-      c: prices[prices.length - 1]!,
-      h: Math.max(...prices),
-      l: Math.min(...prices),
-    });
+  const intervalMs = CANDLE_INTERVALS.find((item) => item.id === interval)?.intervalMs ?? 60_000;
+
+  for (const tick of ticks) {
+    const bucket = Math.floor(tick.t / intervalMs) * intervalMs;
+    const current = out[out.length - 1];
+
+    if (!current || current.t !== bucket) {
+      out.push({ t: bucket, o: tick.price, h: tick.price, l: tick.price, c: tick.price });
+      continue;
+    }
+
+    current.h = Math.max(current.h, tick.price);
+    current.l = Math.min(current.l, tick.price);
+    current.c = tick.price;
   }
+
   return out;
 }
 
 const EMPTY: IndicatorId[] = [];
 
-export function TickChart({ ticks, up, height = 240, type = "area", indicators = EMPTY }: Props) {
+export function TickChart({
+  ticks,
+  up,
+  height = 240,
+  type = "area",
+  candleInterval = "1m",
+  indicators = EMPTY,
+}: Props) {
   const candleMode = type === "candle" || type === "hollow" || type === "bar";
+  const candleIntervalName =
+    CANDLE_INTERVALS.find((item) => item.id === candleInterval)?.description ?? "1-minute";
 
   const model = useMemo(() => {
     const w = 1000;
     const h = height;
-    const candles = candleMode ? toCandles(ticks) : [];
+    const candles = candleMode ? toCandles(ticks, candleInterval) : [];
 
     const prices = candleMode
       ? candles.flatMap((c) => [c.h, c.l])
@@ -120,7 +141,7 @@ export function TickChart({ ticks, up, height = 240, type = "area", indicators =
       min,
       max,
     };
-  }, [ticks, height, candleMode, indicators]);
+  }, [ticks, height, candleMode, candleInterval, indicators]);
 
   if (!ticks.length) {
     return <div className="h-[240px] w-full animate-pulse rounded-xl bg-surface" />;
@@ -136,7 +157,7 @@ export function TickChart({ ticks, up, height = 240, type = "area", indicators =
       className="h-[240px] w-full grid-glow rounded-xl"
       preserveAspectRatio="none"
       role="img"
-      aria-label={`Live price chart, currently ${last.price.toFixed(2)}`}
+      aria-label={`Live ${candleMode ? `${candleIntervalName} candle` : "price"} chart, currently ${last.price.toFixed(2)}`}
     >
       <defs>
         <linearGradient id="tickfill" x1="0" x2="0" y1="0" y2="1">
@@ -239,7 +260,7 @@ export function TickChart({ ticks, up, height = 240, type = "area", indicators =
           {last.price.toFixed(2)}
         </text>
       </g>
-      <title>{`Range ${min.toFixed(2)} – ${max.toFixed(2)}`}</title>
+      <title>{`${candleMode ? `${candleIntervalName} candles · ` : ""}Range ${min.toFixed(2)} – ${max.toFixed(2)}`}</title>
     </svg>
   );
 }
